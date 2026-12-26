@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-forest-950: #06120d;
+  --color-forest-900: #081711;
+  --color-forest-850: #0c2119;
+  --color-forest-800: #112b20;
+  --color-forest-700: #183a2c;
+  --color-forest-600: #23503d;
+  --color-forest-border: #1e4233;
+
+  --color-amber-gold: #e0a334;
+  --color-amber-hover: #edb44a;
+  --color-amber-soft: #f5cc78;
+  --color-ivory: #f2efe8;
+  --color-sage: #9cb3a6;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f3f1eb;
+    color: #0f2a20;
+    letter-spacing: 0.005em;
+  }
+
+  .dark body {
+    background-color: #081711;
+    color: #f2efe8;
+  }
+}
+
+.campus-backdrop {
+  background-color: #f3f1eb;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 55% -15%, rgba(217, 154, 41, 0.1), transparent 65%),
+    radial-gradient(ellipse 65% 45% at 88% 95%, rgba(24, 58, 44, 0.08), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 15% 85%, rgba(17, 43, 32, 0.06), transparent 65%);
+}
+
+.dark .campus-backdrop {
+  background-color: #081711;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 55% -15%, rgba(224, 163, 52, 0.09), transparent 65%),
+    radial-gradient(ellipse 65% 45% at 88% 95%, rgba(24, 58, 44, 0.45), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 15% 85%, rgba(17, 43, 32, 0.55), transparent 65%);
+}
+
+/* Subtle custom scrollbar for chat feed and sidebar */
+.chat-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(15, 42, 32, 0.18);
+  border-radius: 9999px;
+}
+
+.chat-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(184, 119, 15, 0.45);
+}
+
+.dark .chat-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(156, 179, 166, 0.22);
+}
+
+.dark .chat-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(224, 163, 52, 0.4);
+}
+
+/* Theme-aware native select chevron & color scheme */
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+@keyframes msg-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes typing-wave {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.animate-msg-enter {
+  animation: msg-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.typing-dot {
+  animation: typing-wave 1.2s ease-in-out infinite;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 320ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-msg-enter,
+  .typing-dot {
+    animation: none;
+  }
+}
