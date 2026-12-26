@@ -1,0 +1,175 @@
+{
+  "name": "CampusHelp AI Agent MCP server",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "ecacbbce-0588-4668-967f-6cbcf025920b"
+      },
+      "id": "ccc0b97a-7c57-499d-9efe-caabfa21e424",
+      "name": "MCP Server",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        144,
+        400
+      ],
+      "webhookId": "ecacbbce-0588-4668-967f-6cbcf025920b"
+    },
+    {
+      "parameters": {
+        "description": "Search the university rules knowledge base.",
+        "jsCode": "// RAG retrieval: split knowledge_base.txt into chunks and rank them against the question\nconst KB = \"Attendance policy\\nStudents need at least 75 percent attendance in every course to sit in the final exam. Below 75 percent, the student is barred from the final exam of that course.\\n\\nGrading and GPA\\nMarks of 85 and above earn grade A (4.0). Marks 80 to 84 earn A minus (3.7). The passing mark is 50. GPA is the credit-hour weighted average of grade points.\\n\\nFee submission\\nThe semester fee must be paid within the first two weeks of the semester. A late fee fine of Rs 100 per day applies after the due date.\\n\\nLibrary rules\\nA student can borrow up to 3 books for 14 days. The fine for a late book is Rs 20 per day. The library is open Monday to Friday, 9 am to 6 pm.\\n\\nFinal Year Project\\nThe Final Year Project (FYP) runs over two semesters in groups of up to 3 students. Students submit a proposal, attend a mid evaluation and give a final defence.\\n\\nScholarships\\nMerit scholarships are given to students with a semester GPA of 3.5 or higher. Applications are submitted to the student affairs office.\\n\\nCourse withdrawal\\nA student may withdraw from a course until the eighth week of the semester and receives a W grade, which does not affect GPA.\";\nconst stop = new Set('a an and are be can do does for from how i in is it me my of on or the to what when which with much many need tell about'.split(' '));\nconst words = t => (t.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !stop.has(w)).map(w => w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);\nconst chunks = KB.split('\\n\\n').map(c => ({ text: c, set: new Set(words(c)) }));\nconst q = [...new Set(words(query.question))];\nconst weight = w => Math.log((1 + chunks.length) / (1 + chunks.filter(c => c.set.has(w)).length)) + 1;\nconst results = chunks.map(c => ({ score: +q.filter(w => c.set.has(w)).reduce((s, w) => s + weight(w), 0).toFixed(2), text: c.text }))\n  .filter(r => r.score > 0).sort((a, b) => b.score - a.score).slice(0, 2);\nreturn JSON.stringify({ results });",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\"type\": \"object\", \"properties\": {\"question\": {\"type\": \"string\"}}, \"required\": [\"question\"]}"
+      },
+      "id": "760e6377-d230-4cd9-9dc5-330587e5e86a",
+      "name": "search_knowledge",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        608,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Calculate attendance percentage and exam eligibility.",
+        "jsCode": "const { attended, total } = query;\nif (total <= 0 || attended < 0 || attended > total) return JSON.stringify({ error: 'Invalid class numbers' });\nreturn JSON.stringify({ percentage: +(attended * 100 / total).toFixed(2), eligible: attended * 100 >= 75 * total });",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\"type\": \"object\", \"properties\": {\"attended\": {\"type\": \"number\"}, \"total\": {\"type\": \"number\"}}, \"required\": [\"attended\", \"total\"]}"
+      },
+      "id": "8f0f7494-1e21-4f80-9b31-7567bf4a4990",
+      "name": "calculate_attendance",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        88,
+        632
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Calculate GPA from grade points and credit hours.",
+        "jsCode": "const { points, credits } = query;\nif (points.length !== credits.length || !points.length) return 'Give one credit hour value for each grade point.';\nconst hours = credits.reduce((a, b) => a + b, 0);\nif (hours <= 0) return 'Credit hours must be more than 0.';\nconst gpa = points.reduce((s, p, i) => s + p * credits[i], 0) / hours;\nreturn JSON.stringify({ gpa: +gpa.toFixed(2), credit_hours: hours });\nreturn query.toUpperCase()",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"points\":{\"type\":\"array\",\"items\":{\"type\":\"number\"}},\"credits\":{\"type\":\"array\",\"items\":{\"type\":\"number\"}}},\"required\":[\"points\",\"credits\"]}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        640
+      ],
+      "id": "dfd71662-3513-450f-82a7-b53db793c2c5",
+      "name": "calculate_gpa"
+    },
+    {
+      "parameters": {
+        "description": "Calculate late fine. type is library or fee, days is days after the due date.",
+        "jsCode": "const rate = query.type === 'fee' ? 100 : 20;\nreturn JSON.stringify({ fine_rs: rate * Math.max(0, query.days) });\nreturn query.toUpperCase()",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"type\":{\"type\":\"string\",\"enum\":[\"library\",\"fee\"]},\"days\":{\"type\":\"number\"}},\"required\":[\"type\",\"days\"]}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        640
+      ],
+      "id": "2bc2f136-1995-4311-96fa-265ef25b2187",
+      "name": "calculate_fine"
+    },
+    {
+      "parameters": {
+        "description": "How many classes a student must attend, or can miss, to keep 75% attendance.",
+        "jsCode": "const { attended, total } = query;\nif (total <= 0 || attended < 0 || attended > total) return 'Invalid class numbers.';\nreturn JSON.stringify({\n  must_attend_in_a_row: Math.max(0, 3 * total - 4 * attended),\n  can_miss: Math.max(0, Math.floor((4 * attended - 3 * total) / 3))\n});\nreturn query.toUpperCase()",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"attended\":{\"type\":\"number\"},\"total\":{\"type\":\"number\"}},\"required\":[\"attended\",\"total\"]}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        472,
+        632
+      ],
+      "id": "c3bafaef-47b2-4a65-8b19-615a73da051c",
+      "name": "attendance_planner"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "search_knowledge": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calculate_attendance": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calculate_gpa": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calculate_fine": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "attendance_planner": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "24abf63f-06d5-4897-b4c3-bf16ca923fda",
+  "meta": {
+    "instanceId": "2919391bb4d3dd43e4418b4914ab2079a8c22dad6135cce933d8d1ce9e7fa20c"
+  },
+  "nodeGroups": [],
+  "id": "69EoebEbMvpQRvOQ",
+  "tags": []
+}

@@ -1,0 +1,144 @@
+{
+  "name": "CampusHelp AI Agent MCP client",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Assalam o alaikum! Ask me about attendance, fees, library, FYP or scholarships.",
+        "options": {
+          "subtitle": "AI Agent with MCP and RAG",
+          "title": "CampusHelp Agent"
+        }
+      },
+      "id": "6d8ff465-3829-47ea-b174-09b6b2d29d0b",
+      "name": "Chat Website",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -32,
+        -16
+      ],
+      "webhookId": "b1598653-4143-40f1-8a71-1ccedae4c128"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are CampusHelp, a university helpdesk. For rules, always call search_knowledge and answer only from its results. For attendance numbers call calculate_attendance. If the results do not answer the question, say you do not know."
+        }
+      },
+      "id": "863379eb-4262-4f63-aa2e-f6145dfec9fa",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        256,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "a0a1fd92-d976-4e9f-a979-60f43c8eeef7",
+      "name": "Gemini Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        224
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3bYXE6QB3DZkH4Te",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "a35e5f90-06b1-4ede-97cd-6f155bc2dfe1",
+      "name": "Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        328,
+        216
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://rwu1234.app.n8n.cloud/mcp/ecacbbce-0588-4668-967f-6cbcf025920b",
+        "options": {}
+      },
+      "id": "153530a0-b2d8-49ae-8a00-9a6f576d3cf7",
+      "name": "MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        224
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Website": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "f48eea03-0cfb-4607-91f5-e59312ab4cc6",
+  "meta": {
+    "instanceId": "2919391bb4d3dd43e4418b4914ab2079a8c22dad6135cce933d8d1ce9e7fa20c"
+  },
+  "nodeGroups": [],
+  "id": "yhlYoUK81Cer49T1",
+  "tags": []
+}
