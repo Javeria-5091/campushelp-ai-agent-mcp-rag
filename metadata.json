@@ -1,0 +1,6 @@
+{
+  "name": "CampusHelp Agent",
+  "description": "University helpdesk chat interface connected directly to the CampusHelp Agent n8n backend.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
